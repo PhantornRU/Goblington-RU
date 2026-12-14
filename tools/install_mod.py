@@ -26,8 +26,8 @@ from translation_rules import NAME_DATA, check_name_pool, check_translation, tra
 ROOT = Path(__file__).resolve().parent.parent
 MOD_NAME = "Goblington-RU"
 OWNERSHIP = "installation.json"
-PREVIOUS_BUILD = "26907293"
-REVISION = 8
+PREVIOUS_BUILDS = ("26929507", "26907293")
+REVISION = 9
 LOCALE_COPY = "loc_ru.gdc"
 CORE_FILES = (LOCALE_COPY, "font_support.gd", "ru.json")
 SCRIPT_REMAPS = {
@@ -92,8 +92,8 @@ def ownership(marker: Path) -> dict:
     if (
         not isinstance(state, dict)
         or state.get("mod") != MOD_NAME
-        or state.get("build") not in (BUILD, PREVIOUS_BUILD)
-        or state.get("revision", 1) not in (1, 2, 3, 4, 6, 7, REVISION)
+        or state.get("build") not in (BUILD, *PREVIOUS_BUILDS)
+        or state.get("revision", 1) not in (1, 2, 3, 4, 6, 7, 8, REVISION)
         or not isinstance(state.get("had_override"), bool)
     ):
         raise ValueError("Не удалось подтвердить принадлежность установленного русификатора.")

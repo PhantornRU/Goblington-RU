@@ -147,12 +147,12 @@ def add_name_display(script: TokenScript, russian: int) -> None:
     v_zh = script.literal("zh")
 
     # Ownership of a generated-looking name can change after a manual rename.
-    line = 298
+    line = 300
     start, original = script.line(line)
     got = script.id("got")
     if original != [got, ASSIGN, script.id("_zh_cache"), PERIOD, script.id("get"), PAREN_OPEN, en, PAREN_CLOSE]:
         raise ValueError("The localization cache read has changed")
-    _, following = script.line(299)
+    _, following = script.line(301)
     if len(following) != 5 or following[:3] != [IF, got, NOT_EQUAL] or following[-1] != COLON:
         raise ValueError("The localization cache guard has changed")
     null = following[3]
@@ -162,7 +162,7 @@ def add_name_display(script: TokenScript, russian: int) -> None:
         IF, NOT, PAREN_OPEN, *enabled, AND, *call("may_have_name", en), PAREN_CLOSE, ELSE, null,
     ])
 
-    line = 345
+    line = 360
     start, original = script.line(line)
     vanilla = [
         script.id("name_zh"), PAREN_OPEN, s, PAREN_CLOSE,
@@ -175,13 +175,13 @@ def add_name_display(script: TokenScript, russian: int) -> None:
         *call("display", s), IF, *enabled, ELSE, PAREN_OPEN, *vanilla, PAREN_CLOSE,
     ])
 
-    line = 385
+    line = 421
     start, original = script.line(line)
     if original != [IF, script.id("_cjk"), PERIOD, script.id("search"), PAREN_OPEN, s, PAREN_CLOSE, NOT_EQUAL, null, COLON]:
         raise ValueError("The inline-name guard has changed")
     script.replace(start + len(original) - 1, 0, line, [OR, *enabled])
 
-    line = 386
+    line = 422
     start, original = script.line(line)
     vanilla = [script.id("_fix_names"), PAREN_OPEN, s, PAREN_CLOSE]
     if original != [VAR, script.id("fixed"), COLON, ASSIGN, *vanilla]:
@@ -190,7 +190,7 @@ def add_name_display(script: TokenScript, russian: int) -> None:
         *call("mentions", s), IF, *enabled, ELSE, *vanilla,
     ])
 
-    line = 640
+    line = 716
     start, original = script.line(line)
     if original != [RETURN, s]:
         raise ValueError("The formatted dialogue return has changed")
@@ -200,7 +200,7 @@ def add_name_display(script: TokenScript, russian: int) -> None:
 def localize_gameplay_text(script: TokenScript, russian: int) -> None:
     lang = script.id("lang")
 
-    line = 520
+    line = 596
     start, original = script.line(line)
     s = script.id("s")
     if original != [RETURN, s]:
@@ -211,14 +211,14 @@ def localize_gameplay_text(script: TokenScript, russian: int) -> None:
         IF, *russian_enabled(script, [lang], russian), ELSE, s,
     ])
 
-    line = 286
+    line = 288
     start, original = script.line(line)
     de = [IF, lang, EQUAL_EQUAL, script.literal("de"), ELSE, s]
     if original[-len(de):] != de:
         raise ValueError("The decimal formatter has changed")
     script.replace(start + len(original) - 2, 0, line, [OR, lang, EQUAL_EQUAL, russian])
 
-    line = 362
+    line = 398
     start, original = script.line(line)
     colon = script.literal("：")
     if original[-2:] != [colon, PAREN_CLOSE]:

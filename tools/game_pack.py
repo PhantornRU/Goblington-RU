@@ -1,4 +1,4 @@
-"""Read the resources used by the Goblington 26929507 localization."""
+"""Read the resources used by the Goblington 27053795 localization."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ from pathlib import Path
 STEAM = Path(r"G:\Program Files (x86)\Steam\steamapps")
 GAME = STEAM / "common" / "Goblington" / "Goblington"
 EXE = "Goblington.exe"
-BUILD = "26929507"
-EXE_SHA256 = "cefe19babe253167445cb626ecae5973d8d278d1c653d7c6c7789abee8f918d8"
+BUILD = "27053795"
+EXE_SHA256 = "cc00b5ac969fe0b74c4109d7447c10a9e5823af733ec6f808396826764d181a1"
 LANGUAGE_PATH = "v2/data/lang"
 LOCALE_SCRIPT = "v2/core/loc.gdc"
 

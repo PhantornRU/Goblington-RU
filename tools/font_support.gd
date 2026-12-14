@@ -15,11 +15,17 @@ func _enter_tree() -> void:
 	var custom_dir := OS.get_executable_path().get_base_dir().path_join("Goblington-RU")
 	names.configure(get_tree().root, custom_dir.path_join("goblin_names.json"))
 	_ui_script = load(GAME_UI) as GDScript
-	var ui_font := _ui_script.call("font") as FontFile if _ui_script != null else null
-	_attach(ui_font, custom_dir.path_join("cyrillic-ui.ttf"))
-	var ui_source := load(UI_SOURCE) as FontFile
-	if ui_source != ui_font:
-		_attach(ui_source, custom_dir.path_join("cyrillic-ui.ttf"))
+	var supplement := custom_dir.path_join("cyrillic-ui.ttf")
+	_attach(load(UI_SOURCE) as FontFile, supplement)
+	if _ui_script != null:
+		var store: Dictionary = _ui_script.call("_store")
+		# The shared FontVariation switches between these cached FontFiles.
+		for key: String in ["font_pixel", "font_clear"]:
+			var base := store.get(key) as FontFile
+			if base == null:
+				base = _ui_script.call("_font_pixel_file" if key == "font_pixel" else "_font_clear_file") as FontFile
+				store[key] = base
+			_attach(base, supplement)
 	_attach(load(PASSAGE_SOURCE) as FontFile, custom_dir.path_join("cyrillic-passage.ttf"))
 	_loc = get_tree().root.get_node_or_null("L")
 	_db = get_tree().root.get_node_or_null("DB")
@@ -69,6 +75,10 @@ func _attach(base: FontFile, path: String) -> void:
 	cyrillic.subpixel_positioning = base.subpixel_positioning
 	cyrillic.force_autohinter = base.force_autohinter
 	cyrillic.oversampling = base.oversampling
+	cyrillic.multichannel_signed_distance_field = base.multichannel_signed_distance_field
+	cyrillic.msdf_size = base.msdf_size
+	cyrillic.msdf_pixel_range = base.msdf_pixel_range
+	cyrillic.generate_mipmaps = base.generate_mipmaps
 	var fallbacks := base.fallbacks.duplicate()
 	fallbacks.push_front(cyrillic)
 	base.fallbacks = fallbacks

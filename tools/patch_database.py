@@ -17,9 +17,9 @@ def add_russian_counts(source: bytes) -> bytes:
     count = script.id("c")
     item = script.id("id")
     for line, expected in (
-        (143, [loc, PERIOD, script.id("t"), PAREN_OPEN, script.id("r"), BRACKET_OPEN, script.literal("one"), BRACKET_CLOSE, PAREN_CLOSE]),
-        (145, [loc, PERIOD, script.id("t"), PAREN_OPEN, script.id("r"), BRACKET_OPEN, script.literal("many"), BRACKET_CLOSE, PAREN_CLOSE]),
-        (146, [script.id("item_name"), PAREN_OPEN, item, PAREN_CLOSE]),
+        (145, [loc, PERIOD, script.id("t"), PAREN_OPEN, script.id("r"), BRACKET_OPEN, script.literal("one"), BRACKET_CLOSE, PAREN_CLOSE]),
+        (147, [loc, PERIOD, script.id("t"), PAREN_OPEN, script.id("r"), BRACKET_OPEN, script.literal("many"), BRACKET_CLOSE, PAREN_CLOSE]),
+        (148, [script.id("item_name"), PAREN_OPEN, item, PAREN_CLOSE]),
     ):
         start, original = script.line(line)
         if original != [RETURN, *expected]:
