@@ -14,20 +14,23 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
-from game_pack import BUILD, EXE, EXE_SHA256, GAME, LOCALE_SCRIPT, GamePack, sha256
+from game_pack import CATALOG_SHA256, EXE, EXE_SHA256, GAME, LOCALE_SCRIPT, SUPPORTED_BUILDS, GamePack, sha256
 from patch_database import DATABASE_COPY, DATABASE_SCRIPT, GAMEPLAY_TEXT, add_russian_counts
 from patch_locale import add_russian
 from patch_speech import (
     SOUND_COPY, SOUND_SCRIPT, SPEECH_COPY, SPEECH_REMAP, SPEECH_RESOURCE, SPEECH_SCRIPT,
     add_russian_speech, use_russian_speech,
 )
-from translation_rules import NAME_DATA, check_name_pool, check_translation, translation_keys
+from translation_rules import (
+    NAME_DATA, catalog_digest, check_name_pool, check_translation, source_values,
+    translation_id, translation_keys,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 MOD_NAME = "Goblington-RU"
 OWNERSHIP = "installation.json"
-PREVIOUS_BUILDS = ("26929507", "26907293")
-REVISION = 9
+PREVIOUS_BUILDS = ("27053795", "26929507", "26907293")
+REVISION = 10
 LOCALE_COPY = "loc_ru.gdc"
 CORE_FILES = (LOCALE_COPY, "font_support.gd", "ru.json")
 SCRIPT_REMAPS = {
@@ -92,8 +95,8 @@ def ownership(marker: Path) -> dict:
     if (
         not isinstance(state, dict)
         or state.get("mod") != MOD_NAME
-        or state.get("build") not in (BUILD, *PREVIOUS_BUILDS)
-        or state.get("revision", 1) not in (1, 2, 3, 4, 6, 7, 8, REVISION)
+        or state.get("build") not in (*SUPPORTED_BUILDS.values(), *PREVIOUS_BUILDS)
+        or state.get("revision", 1) not in (1, 2, 3, 4, 6, 7, 8, 9, REVISION)
         or not isinstance(state.get("had_override"), bool)
     ):
         raise ValueError("Не удалось подтвердить принадлежность установленного русификатора.")
@@ -144,16 +147,19 @@ def mod_configuration(game: Path, revision: int = REVISION) -> bytes:
 
 def dictionary_for(pack: GamePack) -> dict[str, str]:
     keys = translation_keys(pack.localization_keys())
+    if catalog_digest(map(translation_id, keys)) != CATALOG_SHA256:
+        raise ValueError("Каталог установленной игры не соответствует этой редакции.")
     package_file = ROOT / "ru-values.json"
     if package_file.is_file():
         package = json.loads(package_file.read_text(encoding="utf-8"))
-        if package["source_sha256"] != EXE_SHA256 or len(package["values"]) != len(keys):
+        if package["source_sha256"] != EXE_SHA256 or package.get("catalog_sha256") != CATALOG_SHA256:
             raise ValueError("Словарь в комплекте предназначен для другой сборки.")
-        dictionary = dict(zip(keys, package["values"], strict=True))
+        values = package["values"]
+        if not isinstance(values, list) or len(values) != len(keys):
+            raise ValueError("В комплекте неполный словарь перевода.")
     else:
-        dictionary = json.loads((ROOT / "ru.json").read_text(encoding="utf-8"))
-    if set(dictionary) != set(keys):
-        raise ValueError("Ключи словаря не совпадают с установленной сборкой.")
+        values = source_values(ROOT / "translations" / "ru.json", CATALOG_SHA256)
+    dictionary = dict(zip(keys, values, strict=True))
     for key, value in dictionary.items():
         check_translation(key, value)
     return dictionary
@@ -162,8 +168,10 @@ def dictionary_for(pack: GamePack) -> dict[str, str]:
 def install(game: Path) -> None:
     exe = game / EXE
     plain(exe)
-    if sha256(exe) != EXE_SHA256:
-        raise ValueError(f"Эта версия перевода рассчитана на Steam build {BUILD}.")
+    build = SUPPORTED_BUILDS.get(sha256(exe))
+    if build is None:
+        versions = ", ".join(SUPPORTED_BUILDS.values())
+        raise ValueError(f"Эта версия перевода рассчитана на сборки Steam {versions}.")
 
     mod = game / MOD_NAME
     override = game / "override.cfg"
@@ -234,7 +242,7 @@ def install(game: Path) -> None:
             if revision < introduced and path.exists() and path.read_bytes() != payloads[name]:
                 raise ValueError(f"Найден сторонний файл: {path}")
     payloads[OWNERSHIP] = json.dumps({
-        "mod": MOD_NAME, "build": BUILD, "revision": REVISION, "had_override": had_override,
+        "mod": MOD_NAME, "build": build, "revision": REVISION, "had_override": had_override,
     }).encode("utf-8")
 
     files = {mod / name: data for name, data in payloads.items()}
@@ -251,7 +259,7 @@ def install(game: Path) -> None:
             raise
 
     if changed:
-        print(f"Русификатор установлен: {len(dictionary)} строк, Steam build {BUILD}, редакция {REVISION}.")
+        print(f"Русификатор установлен: {len(dictionary)} строк, сборка Steam {build}, редакция {REVISION}.")
         print("В игре откройте «Настройки → Игра → Язык → Русский».")
     else:
         print("Эта редакция русификатора уже установлена.")

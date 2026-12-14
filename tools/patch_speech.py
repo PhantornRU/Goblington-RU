@@ -28,7 +28,7 @@ RUSSIAN_SAMPLES = {
 
 def add_russian_speech(source: bytes) -> bytes:
     script = TokenScript(source)
-    line = 22
+    line = 44
     start, original = script.line(line)
     if original[:5] != [CONST, script.id("SAME"), COLON, ASSIGN, BRACE_OPEN] or original[-1] != BRACE_CLOSE:
         raise ValueError("The speech alphabet declaration has changed")
@@ -45,7 +45,7 @@ def add_russian_speech(source: bytes) -> bytes:
 
 def use_russian_speech(source: bytes, speech_path: str) -> bytes:
     script = TokenScript(source)
-    line = 1028
+    line = 1189
     start, original = script.line(line)
     if original != [
         CONST, script.id("SPEECH"), COLON, ASSIGN, PRELOAD, PAREN_OPEN,

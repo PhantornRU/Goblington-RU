@@ -2,6 +2,9 @@
 
 import json
 import re
+from collections.abc import Iterable
+from hashlib import sha256
+from pathlib import Path
 
 FORMAT = re.compile(
     r"\[img(?:[= ][^\]\r\n]+)?\].*?\[/img\]"
@@ -18,6 +21,23 @@ EXTRA_KEYS = ("Grow:", "OK")
 
 def translation_keys(stock: list[str]) -> list[str]:
     return list(dict.fromkeys((*stock, *EXTRA_KEYS)))
+
+
+def translation_id(key: str) -> str:
+    return sha256(key.encode("utf-8")).hexdigest()
+
+
+def catalog_digest(row_ids: Iterable[str]) -> str:
+    return sha256("\n".join(row_ids).encode("ascii")).hexdigest()
+
+
+def source_values(path: Path, expected_catalog: str) -> list[str]:
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(rows, dict) or catalog_digest(rows) != expected_catalog:
+        raise ValueError("Исходный словарь не соответствует каталогу этой версии.")
+    if any(not isinstance(value, str) for value in rows.values()):
+        raise ValueError("В исходном словаре должны быть текстовые строки.")
+    return list(rows.values())
 
 
 def english(key: str) -> str:

@@ -9,8 +9,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from game_pack import EXE_SHA256
-from translation_rules import NAME_DATA, check_name_pool
+from game_pack import CATALOG_SHA256, EXE_SHA256
+from translation_rules import NAME_DATA, check_name_pool, source_values
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = (
@@ -34,12 +34,12 @@ FILES = (
 def build(destination: Path) -> None:
     if destination.suffix.lower() != ".zip":
         raise ValueError("Укажите имя выходного файла с расширением .zip.")
-    translations = json.loads((ROOT / "ru-values.json").read_text(encoding="utf-8"))
-    values = translations["values"]
-    if translations["source_sha256"] != EXE_SHA256 or not isinstance(values, list):
-        raise ValueError("Словарь не соответствует версии установщика.")
-    if not values or any(not isinstance(value, str) for value in values):
-        raise ValueError("Словарь должен содержать список переводов.")
+    values = source_values(ROOT / "translations" / "ru.json", CATALOG_SHA256)
+    translations = {
+        "source_sha256": EXE_SHA256,
+        "catalog_sha256": CATALOG_SHA256,
+        "values": values,
+    }
     check_name_pool((ROOT / "tools" / NAME_DATA).read_bytes())
 
     descriptor, name = tempfile.mkstemp(prefix=".goblington-ru-", dir=destination.parent)
