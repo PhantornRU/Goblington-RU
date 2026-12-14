@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.zip
+*.exe
+*.dll
+*.pck
+*.gdc
+/ru.json
